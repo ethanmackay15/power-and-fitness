@@ -248,6 +248,7 @@
 </head>
 <body>
 <!-- CHANGELOG (moved out of the visible footer in v95, newest first):
+v124 · 2026-11-29 · 2027 plan re-set (Ethan): maintenance ends 1/02; cut 1/03–2/06 (5 wk); first bulk 2/07–4/17 (10 wk); maintenance 4/18–5/15; cut 5/16–6/12; nothing planned after 6/12. Live phases come from the Config tab (updated the same day); this is the baked fallback. MILESTONES_RAW: 2/13 DEXA → 2/06, + 4/17 and 6/12. Pre-change copy: archive/plan-dashboard-v123-2026-11-29-pre-2027-plan.html.
 v123 · 2026-11-29 · 12/19 DEXA back in MILESTONES_RAW as a maintenance check (no cut; Ethan booked BodySpec Marina 7:48a). Christmas flights (12/23 Fly to Charlottesville, 1/1 Fly to SF) added as Calendar Notes in the Sheet, not in the HTML. Pre-change copy: archive/plan-dashboard-v122-2026-11-29-pre-dexa-1219.html.
 v122 · 2026-11-21 · Pulled the 12/06–12/19 cut and the 12/19 DEXA again (Ethan: more maintenance practice after the Series F crunch / overeating / hunger). Baked PHASES fallback is one maintenance block 10/25 → 1/16; MILESTONES_RAW drops 12/19. Live phases come from the Config tab (edited separately).
 v121 · 2026-11-08 · Icon back to the Power app icon (Ethan): favicon-32/16.png, appicon-cleanlight-180.png (apple-touch), appicon-cleanlight-v1-2026-07-18.png (header). Weekly-averages column removed for more calendar room (Ethan); each week's cal/day + weight averages now show in Saturday's hover card ("Week so far" for the current week, today's calories still held out). The Saturday Reveal button went with the column. Pre-change copy: archive/plan-dashboard-v120-2026-11-08-pre-weekcol-removal.html. · v120 · 2026-11-07 · Calorie numbers are no longer colored (Ethan): day-cell calories and the weekly average both render in the normal ink/gray; the hi/lo classes remain, but no CSS colors them. · v119 · 2026-11-07 · Icon → the Growth green icon (Ethan): favicon-growth-32.png, appicon-growth-180.png (apple-touch), appicon-growth-512.png (header), copied from projects/Growth/outputs so they deploy with the board. · v118 · 2026-11-07 · Title → "Power Dashboard" (Ethan). · v117 · 2026-11-07 · Reverted v116's colored habit dots back to v115's text chips (Ethan: dots too complicated to keep scalable as habits change). Also dropped the stale "Life plan" legend entry (teal life notes were removed in v108). v116 kept at archive/plan-dashboard-v116-2026-11-07-dots.html. · v116 · 2026-11-07 · (reverted) habit dots. · v115 · 2026-11-07 · Past-day diagonal removed (Ethan: the today highlight + logged weights already show which days are done). · v114 · 2026-11-07 · Notes box is add-only (Ethan): the upcoming-notes list and its × delete are removed. Edit or delete notes in the Sheet's Calendar Notes tab. · v113 · 2026-11-07 · Hand-written NOTES → Sheet migration support: the 33 NOTES entries are copied to the Calendar Notes tab as ids 'legacy-YYYY-MM-DD' (outputs/calendar-notes-migration-2026-11-07.py). Once any legacy row is present, note text comes only from the Sheet (deletes in the box stick); before that, NOTES text renders as a fallback. NOTES keeps its paint override (10/24 Feast Day blue). Cached Sheet notes paint on first render. · v112 · 2026-11-07 · <b>Notes box</b> to the right of Goals: pick a date, type a note, Add. Saved to the Sheet's new "Calendar Notes" tab (needs Apps Script <b>v2026-11-07a</b>: ?type=calendarNotes, setCalendarNote, deleteCalendarNote). Past-day mark changed from a full X to a single diagonal (top right → bottom left; Ethan: the X was too noisy). Added notes render in the day cells + hover card alongside the hand-written NOTES; upcoming notes are listed in the box with × to delete. Last good pull cached in localStorage (planDashCalNotes_v1). Cells always carry a .notes slot (hidden when empty) so a new note repaints in place. · v111 · 2026-11-07 · Past days get a faint full X (corner to corner, ~9% opacity, 1px non-scaling SVG stroke) marking them done. Today and future days stay clean. · v110 · 2026-11-07 · Notes and habits visually standardized (Ethan): no colored dots, no special exercise chip; cell notes are plain gray text, every habit chip is the same neutral chip, and the hover card lists notes and habits as plain lines. · v109 · 2026-11-07 · Day cells reordered: date → weight → calories → notes → habits (habits pinned to the bottom). <b>Hover card</b> (tap on touch): full detail for a day — weight, calories, every note in full (DEXA with fat/lean), every habit with its full note. Per-chip/per-note title tooltips removed (the card replaces them). · v108 · 2026-11-07 · <b>Standardized day-cell notes</b> (Ethan): phase starts, DEXA results/planned scans and all NOTES annotations now render as one notes section under the date, each a kind-colored dot + one line of plain text (no emojis; DEXA shows "DEXA · 13.4% BF", fat/lean on hover). Old milestone / phasestart / dexabf / cellnote styles removed. · v107 · 2026-11-07 · Full-timeline minimap narrowed 96 → 44px (Ethan); its label wraps to two lines. Phone width unchanged (22px). · v106 · 2026-11-07 · Weight and calories on separate lines in each day cell (Ethan). · v105 · 2026-11-07 · <b>Bigger day cells with each day's completed habits</b> (Ethan: the board is becoming his whole-life dashboard, habit tracking moves into the Power app). Board widened 1180 → 1320px; cells are a fixed 124px tall (96px on phones) so every week row is the same height and the minimap/scroll math stays linear. Weight and calories now share one line; under them sit habit chips from a new best-effort ?type=habits pull (done = "true", any case). The exercise chip shows the Train-tab split from its "[plan] …" note (e.g. Push (Chest)) with an indigo dot; other habits follow (meditation, reading, stretch, vacuums, audiobook, ab roller, then anything new alphabetically), long names ellipsize and extras collapse to "+N" (hover for the full list). The habits pull never blocks the board: it paints when it lands, falls back to habits saved in the last-good cache (planDashCache_v1.habits), and the footer says so if it does. Phones get a compact grid (no horizontal clipping): weight over calories, notes clamped, habits as the split's first word + "+N". Legend gains a Habits entry. Pre-change copy: archive/plan-dashboard-v104-2026-11-07-pre-habits.html.
@@ -342,7 +343,7 @@ v96 · 2026-10-24 · 10/24 cut-end DEXA (13.4% / 23.9 fat / 146.8 lean) added to
     <div id="paceChart" style="margin-top:16px"></div>
   </div>
 
-  <p style="font-size:11px;color:var(--faint);margin-top:16px"><span id="dataStatus">Loading live data…</span> · v123</p>
+  <p style="font-size:11px;color:var(--faint);margin-top:16px"><span id="dataStatus">Loading live data…</span> · v124</p>
 </div>
 
 <script>
@@ -362,11 +363,11 @@ let PHASES = [
   {type:'cut',   start:'2026-08-02', end:'2026-09-12', label:'Cut', short:'Cut'},
   {type:'maint', start:'2026-09-13', end:'2026-09-19', label:'Maintenance (1 wk)', short:'Maintenance'},
   {type:'cut',   start:'2026-09-20', end:'2026-10-24', label:'Cut (5 wk)', short:'Cut'},
-  {type:'maint', start:'2026-10-25', end:'2027-01-16', label:'Maintenance (12 wk) — starts the day after the 10/24 cut-end DEXA; surgery 11/3, Thanksgiving 11/26, T test 12/05, Christmas, New Year, birthday. The 12/06–12/19 cut was pulled 11/21 (Ethan: more maintenance practice after the Series F crunch)', short:'Maintenance'},
-  {type:'cut',   start:'2027-01-17', end:'2027-02-13', label:'Cut (4 wk) — New-Year push to ~10–11% BF; DEXA 2/13 before the first bulk', short:'Cut'},
-  {type:'bulk',  start:'2027-02-14', end:'2027-04-03', label:'FIRST bulk (7 wk) — first-ever surplus, straight in from the cut', short:'Bulk'},
-  {type:'cut',   start:'2027-04-04', end:'2027-05-01', label:'Cut (4 wk) — trim back down', short:'Cut'},
-  {type:'bulk',  start:'2027-05-02', end:'2027-06-30', label:'Bulk — start of the RP annual schedule (summer slow-gain); phases after 6/30 are undecided', short:'Bulk'},
+  {type:'maint', start:'2026-10-25', end:'2027-01-02', label:'Maintenance (10 wk) — starts the day after the 10/24 cut-end DEXA; surgery 11/3, Thanksgiving 11/26, T test 12/05, DEXA 12/19 (maintenance check), Christmas in Charlottesville 12/23–1/1. The 12/06–12/19 cut was pulled 11/21; 11/29 the block was shortened to end 1/2 (Ethan)', short:'Maintenance'},
+  {type:'cut',   start:'2027-01-03', end:'2027-02-06', label:'Cut (5 wk) — starts right after the Christmas trip; DEXA 2/06 before the first bulk', short:'Cut'},
+  {type:'bulk',  start:'2027-02-07', end:'2027-04-17', label:'FIRST bulk (10 wk) — first-ever surplus, straight in from the cut; DEXA 4/17', short:'Bulk'},
+  {type:'maint', start:'2027-04-18', end:'2027-05-15', label:'Maintenance (4 wk) — settle the new weight', short:'Maintenance'},
+  {type:'cut',   start:'2027-05-16', end:'2027-06-12', label:'Cut (4 wk) — DEXA 6/12; phases after 6/12 are undecided', short:'Cut'},
 ];
 const FALLBACK_DEXADATA = { // measured composition on past scan days {bf%, fat lb, lean lb}
   '2026-01-31':{bf:18.4,fat:33.4,lean:140.4},
@@ -383,7 +384,8 @@ const FALLBACK_DEXADATA = { // measured composition on past scan days {bf%, fat 
 // check-in went 12/05 → 12/12 → Sat 12/19; v97 (10/25) pulled it with the 12/06 cut; v98 (10/26) reinstated both;
 // v122 (11/21) pulled both again (Ethan: practice maintenance through 1/16).
 // v123 (11/29) 12/19 DEXA re-booked as a maintenance check (no cut), BodySpec Marina 7:48a.
-const MILESTONES_RAW = {'2026-09-12':'DEXA', '2026-10-24':'DEXA', '2026-12-19':'DEXA', '2027-02-13':'DEXA'};
+// v124 (11/29) 2027 plan re-set by Ethan: 2/13 scan moved to 2/06 (cut end), + 4/17 (bulk end) and 6/12 (cut end).
+const MILESTONES_RAW = {'2026-09-12':'DEXA', '2026-10-24':'DEXA', '2026-12-19':'DEXA', '2027-02-06':'DEXA', '2027-04-17':'DEXA', '2027-06-12':'DEXA'};
 const NOTES = { // contextual history annotations (travel, strategy landing) — rendered in-cell
   '2026-01-01':{ic:'✈',t:'To SF',k:'trip'},
   '2026-04-10':{ic:'✈',t:'To Philadelphia',k:'trip'},
@@ -472,8 +474,8 @@ const NOTES = { // contextual history annotations (travel, strategy landing) —
   // the Saturday lift and caffeine. The full Function retest stays in 2027 (his call).
   '2026-12-05':{ic:'🩸',t:'T Test 8:30a',k:'event'},
   // Holidays + birthday (added 9/08 at Ethan's direction) — all inside the
-  // 10/25→1/16 maintenance block, which is the point: fed weeks were planned
-  // around exactly these dates.
+  // 10/25→1/02 maintenance block (was →1/16 until 11/29). The 1/05 birthday now
+  // falls on day 3 of the 1/03 cut (Ethan's call, 11/29).
   '2026-12-25':{ic:'🎄',t:'Christmas',k:'event'},
   '2026-12-31':{ic:'🎉',t:'New Year’s Eve',k:'event'},
   '2027-01-01':{ic:'',t:'New Year’s Day',k:'event'},
@@ -486,13 +488,13 @@ const NOTES = { // contextual history annotations (travel, strategy landing) —
   '2027-04-17':{ic:'🔑',t:'Brick and Iron Notice',k:'life',tick:'Building Notice'},
   '2027-06-01':{ic:'🌅',t:'New Chapter Start',k:'life',tick:'New Chapter'},
   // 2027 (RP annual-periodization plan; lean-oscillation, dates set 8/31 — see
-  // "RP Annual Periodization - Framework (Dr Mike)" in outputs/). The maintenance block runs
-  // through the holidays to 1/16, then: cut 1/17–2/13 (~10–11%, DEXA 2/13) →
-  // FIRST bulk 2/14–4/3 (7 wk, straight in) → cut 4/4–5/1 → bulk 5/2 onward =
-  // the start of the RP annual schedule (summer slow-gain, continues past the
-  // June board horizon; 7/1–9/30 is shown but unplanned as of v94). No ALA+EGCG off-week notes in 2027 (see the 8/02 comment).
+  // "RP Annual Periodization - Framework (Dr Mike)" in outputs/). Re-set 11/29 (Ethan, v124):
+  // maintenance through the Christmas trip to 1/02, then cut 1/03–2/06 (5 wk, DEXA 2/06) →
+  // FIRST bulk 2/07–4/17 (10 wk, DEXA 4/17) → maintenance 4/18–5/15 (4 wk) →
+  // cut 5/16–6/12 (4 wk, DEXA 6/12). Nothing planned after 6/12 (his call); 6/13–9/30
+  // is shown but unplanned. No ALA+EGCG off-week notes in 2027 (see the 8/02 comment).
 };
-const CAL_START='2025-12-28', PLAN_END='2027-09-30';   // v94: extended 6/30 → 9/30/27 to show the Sierra exit → Charlottesville/UVA transition; 7/1+ has no phase yet (undecided, painted neutral gray)
+const CAL_START='2025-12-28', PLAN_END='2027-09-30';   // v94: extended 6/30 → 9/30/27 to show the Sierra exit → Charlottesville/UVA transition; 6/13+ has no phase yet (v124; undecided, painted neutral gray)
 const WEBAPP_URL='https://script.google.com/macros/s/AKfycbyZI5LVLP-VJlQqu93CGS1pNCTF43OPJP2ONEIZ8aKyXan6zBgyOFfRhTqIWQxjm77_Zw/exec';
 // Cut-endpoint goal (re-parameterized 2026-07-07): 12% BF assuming +1 lb lean
 // from the 6/27 scan (lean 147.6, FFM 155.3, weight = FFM/0.88 = 176.5 — DEXA-
