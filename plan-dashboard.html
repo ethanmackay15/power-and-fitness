@@ -248,6 +248,8 @@
 </head>
 <body>
 <!-- CHANGELOG (moved out of the visible footer in v95, newest first):
+v126 · 2026-11-29 · Maintenance 6/12–7/10 (4 wk) added after the June cut (Ethan); starts on the 6/12 DEXA day. Nothing planned after 7/10. Live phases from Config (updated same day); this is the baked fallback.
+v125 · 2026-11-29 · 2027 plan re-set again (Ethan): cut 1/03–2/05; maintenance 2/06–2/26 (3 wk, starts on the 2/06 DEXA day); first bulk 2/27–5/08 (10 wk); cut 5/09–6/11 (5 wk); DEXA 6/12. The 4/18–5/15 maintenance block is gone. Live phases from Config (updated same day); this is the baked fallback. MILESTONES_RAW: 4/17 DEXA → 5/08 (bulk end). Pre-change copy: archive/plan-dashboard-v124-2026-11-29-pre-feb-maint.html.
 v124 · 2026-11-29 · 2027 plan re-set (Ethan): maintenance ends 1/02; cut 1/03–2/06 (5 wk); first bulk 2/07–4/17 (10 wk); maintenance 4/18–5/15; cut 5/16–6/12; nothing planned after 6/12. Live phases come from the Config tab (updated the same day); this is the baked fallback. MILESTONES_RAW: 2/13 DEXA → 2/06, + 4/17 and 6/12. Pre-change copy: archive/plan-dashboard-v123-2026-11-29-pre-2027-plan.html.
 v123 · 2026-11-29 · 12/19 DEXA back in MILESTONES_RAW as a maintenance check (no cut; Ethan booked BodySpec Marina 7:48a). Christmas flights (12/23 Fly to Charlottesville, 1/1 Fly to SF) added as Calendar Notes in the Sheet, not in the HTML. Pre-change copy: archive/plan-dashboard-v122-2026-11-29-pre-dexa-1219.html.
 v122 · 2026-11-21 · Pulled the 12/06–12/19 cut and the 12/19 DEXA again (Ethan: more maintenance practice after the Series F crunch / overeating / hunger). Baked PHASES fallback is one maintenance block 10/25 → 1/16; MILESTONES_RAW drops 12/19. Live phases come from the Config tab (edited separately).
@@ -343,7 +345,7 @@ v96 · 2026-10-24 · 10/24 cut-end DEXA (13.4% / 23.9 fat / 146.8 lean) added to
     <div id="paceChart" style="margin-top:16px"></div>
   </div>
 
-  <p style="font-size:11px;color:var(--faint);margin-top:16px"><span id="dataStatus">Loading live data…</span> · v124</p>
+  <p style="font-size:11px;color:var(--faint);margin-top:16px"><span id="dataStatus">Loading live data…</span> · v126</p>
 </div>
 
 <script>
@@ -364,10 +366,11 @@ let PHASES = [
   {type:'maint', start:'2026-09-13', end:'2026-09-19', label:'Maintenance (1 wk)', short:'Maintenance'},
   {type:'cut',   start:'2026-09-20', end:'2026-10-24', label:'Cut (5 wk)', short:'Cut'},
   {type:'maint', start:'2026-10-25', end:'2027-01-02', label:'Maintenance (10 wk) — starts the day after the 10/24 cut-end DEXA; surgery 11/3, Thanksgiving 11/26, T test 12/05, DEXA 12/19 (maintenance check), Christmas in Charlottesville 12/23–1/1. The 12/06–12/19 cut was pulled 11/21; 11/29 the block was shortened to end 1/2 (Ethan)', short:'Maintenance'},
-  {type:'cut',   start:'2027-01-03', end:'2027-02-06', label:'Cut (5 wk) — starts right after the Christmas trip; DEXA 2/06 before the first bulk', short:'Cut'},
-  {type:'bulk',  start:'2027-02-07', end:'2027-04-17', label:'FIRST bulk (10 wk) — first-ever surplus, straight in from the cut; DEXA 4/17', short:'Bulk'},
-  {type:'maint', start:'2027-04-18', end:'2027-05-15', label:'Maintenance (4 wk) — settle the new weight', short:'Maintenance'},
-  {type:'cut',   start:'2027-05-16', end:'2027-06-12', label:'Cut (4 wk) — DEXA 6/12; phases after 6/12 are undecided', short:'Cut'},
+  {type:'cut',   start:'2027-01-03', end:'2027-02-05', label:'Cut (5 wk) — starts right after the Christmas trip; DEXA 2/06', short:'Cut'},
+  {type:'maint', start:'2027-02-06', end:'2027-02-26', label:'Maintenance (3 wk) — starts on the 2/06 DEXA day; settle in before the first bulk', short:'Maintenance'},
+  {type:'bulk',  start:'2027-02-27', end:'2027-05-08', label:'FIRST bulk (10 wk) — first-ever surplus; DEXA 5/08', short:'Bulk'},
+  {type:'cut',   start:'2027-05-09', end:'2027-06-11', label:'Cut (5 wk) — straight in from the bulk; DEXA 6/12', short:'Cut'},
+  {type:'maint', start:'2027-06-12', end:'2027-07-10', label:'Maintenance (4 wk) — starts on the 6/12 DEXA day; phases after 7/10 are undecided', short:'Maintenance'},
 ];
 const FALLBACK_DEXADATA = { // measured composition on past scan days {bf%, fat lb, lean lb}
   '2026-01-31':{bf:18.4,fat:33.4,lean:140.4},
@@ -385,7 +388,8 @@ const FALLBACK_DEXADATA = { // measured composition on past scan days {bf%, fat 
 // v122 (11/21) pulled both again (Ethan: practice maintenance through 1/16).
 // v123 (11/29) 12/19 DEXA re-booked as a maintenance check (no cut), BodySpec Marina 7:48a.
 // v124 (11/29) 2027 plan re-set by Ethan: 2/13 scan moved to 2/06 (cut end), + 4/17 (bulk end) and 6/12 (cut end).
-const MILESTONES_RAW = {'2026-09-12':'DEXA', '2026-10-24':'DEXA', '2026-12-19':'DEXA', '2027-02-06':'DEXA', '2027-04-17':'DEXA', '2027-06-12':'DEXA'};
+// v125 (11/29) maintenance 2/06–2/26 inserted before the bulk (Ethan); bulk-end scan 4/17 → 5/08.
+const MILESTONES_RAW = {'2026-09-12':'DEXA', '2026-10-24':'DEXA', '2026-12-19':'DEXA', '2027-02-06':'DEXA', '2027-05-08':'DEXA', '2027-06-12':'DEXA'};
 const NOTES = { // contextual history annotations (travel, strategy landing) — rendered in-cell
   '2026-01-01':{ic:'✈',t:'To SF',k:'trip'},
   '2026-04-10':{ic:'✈',t:'To Philadelphia',k:'trip'},
@@ -489,12 +493,13 @@ const NOTES = { // contextual history annotations (travel, strategy landing) —
   '2027-06-01':{ic:'🌅',t:'New Chapter Start',k:'life',tick:'New Chapter'},
   // 2027 (RP annual-periodization plan; lean-oscillation, dates set 8/31 — see
   // "RP Annual Periodization - Framework (Dr Mike)" in outputs/). Re-set 11/29 (Ethan, v124):
-  // maintenance through the Christmas trip to 1/02, then cut 1/03–2/06 (5 wk, DEXA 2/06) →
-  // FIRST bulk 2/07–4/17 (10 wk, DEXA 4/17) → maintenance 4/18–5/15 (4 wk) →
-  // cut 5/16–6/12 (4 wk, DEXA 6/12). Nothing planned after 6/12 (his call); 6/13–9/30
+  // maintenance through the Christmas trip to 1/02, then cut 1/03–2/05 (5 wk, DEXA 2/06) →
+  // maintenance 2/06–2/26 (3 wk) → FIRST bulk 2/27–5/08 (10 wk, DEXA 5/08) →
+  // cut 5/09–6/11 (5 wk, DEXA 6/12) → maintenance 6/12–7/10 (4 wk, v126). Re-set again 11/29 (v125/v126).
+  // Nothing planned after 7/10; 7/11–9/30
   // is shown but unplanned. No ALA+EGCG off-week notes in 2027 (see the 8/02 comment).
 };
-const CAL_START='2025-12-28', PLAN_END='2027-09-30';   // v94: extended 6/30 → 9/30/27 to show the Sierra exit → Charlottesville/UVA transition; 6/13+ has no phase yet (v124; undecided, painted neutral gray)
+const CAL_START='2025-12-28', PLAN_END='2027-09-30';   // v94: extended 6/30 → 9/30/27 to show the Sierra exit → Charlottesville/UVA transition; 7/11+ has no phase yet (v126; undecided, painted neutral gray)
 const WEBAPP_URL='https://script.google.com/macros/s/AKfycbyZI5LVLP-VJlQqu93CGS1pNCTF43OPJP2ONEIZ8aKyXan6zBgyOFfRhTqIWQxjm77_Zw/exec';
 // Cut-endpoint goal (re-parameterized 2026-07-07): 12% BF assuming +1 lb lean
 // from the 6/27 scan (lean 147.6, FFM 155.3, weight = FFM/0.88 = 176.5 — DEXA-
