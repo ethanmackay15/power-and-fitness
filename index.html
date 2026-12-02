@@ -2593,12 +2593,40 @@
        2026-11-07: habits moved BACK (Ethan's call) — Growth v9's 7-day grid
        ported in on top of Power's existing habits data layer; tab relabeled
        Habits. Journal card stays below the grid.
+       2026-12-02: order flipped — Journal card now sits ABOVE the grid (Ethan).
   ════════════════════════════════════════════════ -->
   <div class="panel active" id="panel-habits">   <!-- 2026-11-07: Journal (habits + journal) is the boot tab again (Ethan) -->
 
+    <!-- The habits DATA layer + Sheet sync never left this file — the Train
+         tab's exercise mirror writes through setHabitForDate, and the grid
+         below now reads/writes the same store. Nightly Check-In (abandoned
+         2026-05-23) fully deleted same day. -->
+    <!-- Journal — free-form notes timestamped to-the-minute, cross-referenced
+         with WHOOP / weight / habits when answering personal-assistant questions.
+         2026-11-07: the day navigator moved INTO this card's header (it only
+         ever scoped the journal; the grid below has its own week paging).
+         2026-12-02: Journal card moved ABOVE the habit grid (Ethan). -->
+    <div class="card" id="journal-card">
+      <div class="journal-header">
+        <h2>Journal</h2>
+        <div class="habit-nav">
+          <button class="habit-nav-btn" onclick="habitNavDay(-1)" aria-label="Previous day">‹</button>
+          <span class="habit-nav-date" id="habit-nav-label">Today</span>
+          <button class="habit-nav-btn" onclick="habitNavDay(1)" aria-label="Next day">›</button>
+        </div>
+      </div>
+      <div class="journal-input-row">
+        <textarea id="journal-input" rows="2" onkeydown="if((event.metaKey||event.ctrlKey)&&event.key==='Enter')addJournalNote()"></textarea>
+        <button class="journal-add-btn" onclick="addJournalNote()">Add</button>
+      </div>
+      <div id="journal-today-list" class="journal-list"></div>
+      <button class="journal-history-toggle" id="journal-history-btn" onclick="toggleJournalHistory()" hidden>Show history</button>
+      <div id="journal-history-list" class="journal-list" hidden></div>
+    </div>
+
     <!-- Habit grid (ported from Growth v9, 2026-11-07): one row per habit, name
          above a 7-cell strip (trailing 7 days, today rightmost). Tap a cell to
-         toggle that day. Green/blank only — no red "missed" state on purpose.
+         toggle that day. Sits below the Journal card since 2026-12-02. Green/blank only — no red "missed" state on purpose.
          Cell/stepper/remove clicks are delegated from #hg-grid via data-*
          attributes (no habit names inside inline handlers — see renderHabitGrid). -->
     <div class="card" id="habits-card">
@@ -2622,32 +2650,6 @@
         </select>
         <button class="habit-add-btn" onclick="hgAddHabit()">Add</button>
       </div>
-    </div>
-
-    <!-- The habits DATA layer + Sheet sync never left this file — the Train
-         tab's exercise mirror writes through setHabitForDate, and the grid
-         above now reads/writes the same store. Nightly Check-In (abandoned
-         2026-05-23) fully deleted same day. -->
-    <!-- Journal — free-form notes timestamped to-the-minute, cross-referenced
-         with WHOOP / weight / habits when answering personal-assistant questions.
-         2026-11-07: the day navigator moved INTO this card's header (it only
-         ever scoped the journal; the grid above has its own week paging). -->
-    <div class="card" id="journal-card">
-      <div class="journal-header">
-        <h2>Journal</h2>
-        <div class="habit-nav">
-          <button class="habit-nav-btn" onclick="habitNavDay(-1)" aria-label="Previous day">‹</button>
-          <span class="habit-nav-date" id="habit-nav-label">Today</span>
-          <button class="habit-nav-btn" onclick="habitNavDay(1)" aria-label="Next day">›</button>
-        </div>
-      </div>
-      <div class="journal-input-row">
-        <textarea id="journal-input" rows="2" onkeydown="if((event.metaKey||event.ctrlKey)&&event.key==='Enter')addJournalNote()"></textarea>
-        <button class="journal-add-btn" onclick="addJournalNote()">Add</button>
-      </div>
-      <div id="journal-today-list" class="journal-list"></div>
-      <button class="journal-history-toggle" id="journal-history-btn" onclick="toggleJournalHistory()" hidden>Show history</button>
-      <div id="journal-history-list" class="journal-list" hidden></div>
     </div>
 
     <!-- Habit Insights card removed 2026-05-26 (broken render + unused) -->
@@ -2713,7 +2715,7 @@ const CFG = {
   goalRate:     0.65,
   bfTarget:     12,
   lastDexaDate: '2026-10-24',
-  nextDexaDate: '2026-12-19'   // 2026-10-26: 12/06–12/19 cut reinstated; next = 12/19 DEXA
+  nextDexaDate: '2027-02-13'   // 2026-11-21: 12/06–12/19 cut pulled again; next = 2/13 DEXA
 };
 
 // ─── Shared Config (added 2026-07-09) ─────────────────────────────────────────
@@ -2746,9 +2748,7 @@ const DEFAULT_PHASES = [
   {type:'cut',   start:'2026-09-20', end:'2026-10-24', short:'Cut'},
   // 2026-10-07: 11/1–11/13 final cut dropped (surgery 11/3); 2-wk cut 12/06–12/19 added.
   // 2026-10-25: 12/06–12/19 cut + 12/19 DEXA pulled; 2026-10-26: reinstated (sub-13% push).
-  {type:'maint', start:'2026-10-25', end:'2026-12-05', short:'Maintenance'},
-  {type:'cut',   start:'2026-12-06', end:'2026-12-19', short:'Cut'},
-  {type:'maint', start:'2026-12-20', end:'2027-01-16', short:'Maintenance'},
+  {type:'maint', start:'2026-10-25', end:'2027-01-16', short:'Maintenance'},   // 11/21: 12/06 cut pulled
   {type:'cut',   start:'2027-01-17', end:'2027-02-13', short:'Cut'},
   {type:'bulk',  start:'2027-02-14', end:'2027-04-03', short:'Bulk'},
   {type:'cut',   start:'2027-04-04', end:'2027-05-01', short:'Cut'},
@@ -4071,7 +4071,7 @@ function toggleSettings() {
 // a last-quota entry = storage-full. Remove once the 9/24 bugs are settled.
 // Build marker (2026-10-03): shown first in Device diagnostics so a stale tab
 // or PWA still running old code is visible at a glance. Bump on every deploy.
-const APP_BUILD = '2026-11-08a';
+const APP_BUILD = '2026-12-02a';
 const STORE_BORN_KEY = 'device_store_born_v1';
 try { if (!localStorage.getItem(STORE_BORN_KEY)) localStorage.setItem(STORE_BORN_KEY, new Date().toISOString()); } catch(e) {}
 function renderDeviceDiag() {
