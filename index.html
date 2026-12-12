@@ -1387,12 +1387,17 @@
       text-transform: uppercase;
     }
     /* Add-an-exercise row at the bottom of the workout checklist */
-    .train-add { display: flex; gap: 8px; margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--border-soft); }
-    .train-add-input {
+    /* 2026-12-12: search box + dropdown (same pattern as the food picker), so you
+       pick from exercises you've logged or planned instead of typing names. */
+    .train-add { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--border-soft); }
+    .train-add-row { display: flex; gap: 8px; }
+    .train-add-input,
+    .train-add-select {
       flex: 1; min-width: 0; background: var(--panel); border: 1px solid var(--border); color: var(--ink);
       border-radius: 10px;
-      font-family: var(--font); font-size: 14px; padding: 8px 10px;
+      font-family: var(--font); font-size: 15px; padding: 9px 11px;
     }
+    .train-add-select { text-overflow: ellipsis; overflow: hidden; }
     .train-add-input::placeholder { color: var(--faint); }
     .train-add-btn {
       background: var(--hot); border: none; color: #fff; cursor: pointer;
@@ -4071,7 +4076,7 @@ function toggleSettings() {
 // a last-quota entry = storage-full. Remove once the 9/24 bugs are settled.
 // Build marker (2026-10-03): shown first in Device diagnostics so a stale tab
 // or PWA still running old code is visible at a glance. Bump on every deploy.
-const APP_BUILD = '2026-12-02a';
+const APP_BUILD = '2026-12-12a';
 const STORE_BORN_KEY = 'device_store_born_v1';
 try { if (!localStorage.getItem(STORE_BORN_KEY)) localStorage.setItem(STORE_BORN_KEY, new Date().toISOString()); } catch(e) {}
 function renderDeviceDiag() {
@@ -7759,12 +7764,29 @@ function renderTraining() {
         </div>`;
       }).join('');
       const addRow = `<div class="train-add">
-        <input id="train-add-input" class="train-add-input" type="text" maxlength="60" placeholder="Add an exercise you did…" onkeydown="if(event.key==='Enter'){event.preventDefault();addTrainingExercise();}" aria-label="Add an exercise">
-        <button class="train-add-btn" onclick="addTrainingExercise()">Add</button>
+        <input id="train-add-input" class="train-add-input" type="text" maxlength="60" placeholder="🔍  Search exercises…" oninput="filterTrainAddSelect()" onkeydown="if(event.key==='Enter'){event.preventDefault();addTrainingExercise();}" aria-label="Search exercises to add" autocomplete="off" autocorrect="off" spellcheck="false">
+        <div class="train-add-row">
+          <select id="train-add-select" class="train-add-select" aria-label="Exercise to add"></select>
+          <button class="train-add-btn" onclick="addTrainingExercise()">Add</button>
+        </div>
       </div>`;
       body = `<div class="train-card-head"><div class="train-day">${esc(day.focus || day.day)}</div><div class="train-count">${doneCount}/${allEx.length}</div></div>${rows}${addRow}`;
     }
+    // Background syncs re-render this card (the Train-tab pull can land 30s+ after
+    // opening). Keep any half-typed search, dropdown pick, and focus, or a pick
+    // made before the pull lands would reset and Add would log the wrong lift.
+    const prevSearch = document.getElementById('train-add-input');
+    const prevSel = document.getElementById('train-add-select');
+    const prevQ = prevSearch ? prevSearch.value : '';
+    const prevPick = prevSel ? prevSel.value : '';
+    const hadFocus = !!prevSearch && document.activeElement === prevSearch;
     cardEl.innerHTML = picker + body;
+    const search = document.getElementById('train-add-input');
+    if (search) {
+      search.value = prevQ;
+      filterTrainAddSelect(prevPick);
+      if (hadFocus) search.focus();
+    }
   }
 
   // Merged week calendar: each date shows its PLANNED workout as the baseline; when
@@ -7903,17 +7925,71 @@ function toggleTrainingExercise(exercise) {
 // Add an ad-hoc exercise (one not in the plan template) to the active workout and
 // log it as done. It shows in the checklist as an "added" row; unchecking removes
 // it. Logged with the selected workout's focus, so it syncs via the Training Log.
+// 2026-12-12: every exercise name you've planned or logged, for the add dropdown.
+// Plan spellings go in first so they win the case-insensitive dedupe.
+// Names are kept exactly as stored (not trimmed) so a pick writes the same key as
+// the history, which keeps the all-time max placeholder attached.
+function exKey(n) { return String(n || '').trim().toLowerCase(); }
+function getKnownExercises() {
+  const seen = new Map();
+  const put = n => {
+    const k = exKey(n);
+    if (k && !seen.has(k)) seen.set(k, String(n));
+  };
+  getTrainingPlan().forEach(d => (Array.isArray(d.exercises) ? d.exercises : []).forEach(put));
+  const data = getTrainingData();
+  for (const date in data) for (const ex in (data[date] || {})) put(ex);
+  return Array.from(seen.values()).sort((a, b) => a.localeCompare(b));
+}
+
+// Fill the add dropdown from the search box. Leaves out what's already on the
+// day's checklist. A typed name with no exact match gets a "+ New" option, so
+// one-off exercises can still be added.
+function filterTrainAddSelect(keepValue) {
+  const sel = document.getElementById('train-add-select');
+  if (!sel) return;
+  const typed = (document.getElementById('train-add-input')?.value || '').trim();
+  const q = typed.toLowerCase();
+  const day = selectedWorkoutForDate(trainingViewDate);
+  const dmap = getTrainingData()[trainingViewDate] || {};
+  const onCard = new Set(((day && day.exercises) || []).map(exKey));
+  Object.keys(dmap).forEach(e => { if (dmap[e] && dmap[e].done) onCard.add(exKey(e)); });
+  const known = getKnownExercises();
+  const matches = known.filter(e => !onCard.has(exKey(e)) && (!q || exKey(e).includes(q)));
+
+  sel.innerHTML = '';
+  const addOpt = (value, text) => {
+    const opt = document.createElement('option');
+    opt.value = value; opt.textContent = text;
+    sel.appendChild(opt);
+  };
+  if (!q) addOpt('', matches.length ? 'Choose an exercise…' : 'Type a name above to add one');
+  matches.forEach(e => addOpt(e, e));
+  if (q && !known.some(e => exKey(e) === q)) addOpt('__new__', `+ New: "${typed}"`);
+  // Typed an exact name that's already on the checklist: say so, not an empty list.
+  if (!sel.options.length) addOpt('', 'Already on this workout');
+  sel.selectedIndex = 0;
+  if (keepValue && Array.from(sel.options).some(o => o.value === keepValue)) sel.value = keepValue;
+}
+
 function addTrainingExercise() {
   const input = document.getElementById('train-add-input');
   if (!input) return;
-  const name = input.value.trim();
+  const sel = document.getElementById('train-add-select');
+  const typed = input.value.trim();
+  // The dropdown pick wins; "+ New" (or no dropdown) falls back to the typed text.
+  const name = (sel && sel.value && sel.value !== '__new__') ? sel.value : typed;
+  const keepFocus = document.activeElement === input;
+  input.value = '';
   const date = trainingViewDate;
   const day = selectedWorkoutForDate(date);
-  if (!name || !day || isRestDay(day)) { input.value = ''; return; }
+  if (!name || !day || isRestDay(day)) { filterTrainAddSelect(); return; }
   const focus = day.focus || '';
-  // If it matches a plan exercise (case-insensitive), check that canonical one instead
-  // of creating a near-duplicate ad-hoc row.
-  const match = (day.exercises || []).find(e => e.toLowerCase() === name.toLowerCase());
+  // If it matches a plan or previously logged exercise (case-insensitive), use that
+  // spelling instead of creating a near-duplicate row.
+  const lower = exKey(name);
+  const match = (day.exercises || []).find(e => exKey(e) === lower) ||
+                getKnownExercises().find(e => exKey(e) === lower);
   const exName = match || name;
   const data = getTrainingData();
   if (!data[date]) data[date] = {};
@@ -7925,8 +8001,10 @@ function addTrainingExercise() {
   }
   renderTraining();
   refreshHabitsIfVisible();
+  // Keep the keyboard up only if you added by typing + Enter (rapid entry); a
+  // dropdown pick shouldn't pop the phone keyboard.
   const again = document.getElementById('train-add-input');
-  if (again) again.focus();   // keep focus for rapid entry (re-render replaced the node)
+  if (again && keepFocus) again.focus();
 }
 
 // Mirror the chosen workout into the day's `exercise` habit. Selecting a (non-rest)
