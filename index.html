@@ -1438,7 +1438,7 @@
 
     /* ════ HABITS TAB ════ */
     /* Journal day navigator — 2026-11-07: compacted and moved into the Journal
-       card header (it scopes only the journal; the habit grid pages by week). */
+       card header. 2026-12-13b: it also drives the Habits buttons (backfill). */
     .habit-nav {
       display: flex; align-items: center; justify-content: flex-end; gap: 6px;
     }
@@ -1462,76 +1462,89 @@
       min-width: 92px; text-align: center;
     }
 
-    /* Habit grid (2026-11-07, ported from Growth v9 and re-skinned Clean Light).
-       One block per habit: name above a full-width 7-cell strip. Done = the
-       accent (indigo; pink on treat days via body.sat), blank = hairline gray.
-       No red/missed state on purpose. Weekly-aim line turns green + ✓ when met. */
+    /* Habits (2026-12-13b, Ethan): the main card is TODAY's buttons — one toggle
+       pill per habit for the day the Journal's ‹ Today › navigator is on (so
+       backfill = step the journal back a day). A separate History card below
+       shows a 7-day strip or a 3-month square heatmap (7D | 3M toggle). No
+       counts, %s or weekly aims anywhere (dropped 2026-12-13: they read as a
+       grade on busy weeks). Done = the accent (indigo; pink on treat days via
+       body.sat), not done = hairline gray. No red/missed state on purpose. */
     .hg-head {
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
       margin-bottom: 12px;
     }
-    .hg-week-nav { display: flex; align-items: center; gap: 4px; }
-    .hg-nav-btn {
-      width: 28px; height: 28px; border-radius: 8px; padding: 0;
-      border: 1px solid var(--border); background: var(--bg2);
-      font-family: var(--font); font-size: 15px; line-height: 1; color: var(--dim);
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-      flex: 0 0 auto;
-    }
-    .hg-nav-btn:hover:not(:disabled) { border-color: #c9cede; color: var(--hot); }
-    .hg-nav-btn:disabled { opacity: .35; cursor: default; }
-    .hg-week-label {
-      background: none; border: none; cursor: pointer;
+    .hg-head h2 { margin: 0; }
+    .hg-head h2::before { content: ''; }
+    .hg-head-right { display: flex; align-items: center; gap: 12px; }
+    .hg-day-label {
       font-family: var(--font); font-size: 11px; font-weight: 600;
       letter-spacing: .11em; text-transform: uppercase; color: var(--dim);
-      min-width: 112px; text-align: center; padding: 4px 2px;
     }
-    .hg-week-label.past { color: var(--hot); }
+    .hg-day-label.past { color: var(--hot); }
     .hg-edit-btn {
       background: none; border: none; cursor: pointer; padding: 4px 0;
       font-family: var(--font); font-size: 13px; font-weight: 600; color: var(--hot);
     }
-    .hg-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
-    .hg-day { text-align: center; padding-bottom: 2px; }
-    .hg-day .dow { display: block; font-size: 11px; font-weight: 600; color: var(--dim); letter-spacing: .04em; }
-    .hg-day .dom {
-      display: block; font-size: 14px; font-weight: 600; color: var(--dim);
-      width: 26px; height: 26px; line-height: 26px; margin: 1px auto 0;
-    }
-    .hg-day.today .dow { color: var(--hot); }
-    .hg-day.today .dom { color: #fff; background: var(--hot); border-radius: 8px; font-weight: 700; }
-    .hg-block { margin-top: 16px; }
-    .hg-block:first-child { margin-top: 10px; }
-    .hg-title-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; min-height: 22px; }
-    .hg-title {
-      font-size: 15px; font-weight: 600; color: var(--ink);
-      text-transform: capitalize; letter-spacing: -.005em;
-      overflow-wrap: anywhere;
-    }
-    .hg-title-row .habit-remove-btn { width: 24px; height: 24px; font-size: 12px; line-height: 1; padding: 0; }
-    .hg-cell {
-      height: 40px; border: none; border-radius: 8px; padding: 0; cursor: pointer;
-      background: var(--border-soft);
-      transition: background .12s;
-    }
-    .hg-cell:hover { background: #e6e9ee; }
-    .hg-cell.today { box-shadow: inset 0 0 0 1.5px var(--hot-soft), inset 0 0 0 2px rgba(79,82,224,.28); }
-    .hg-cell.done, .hg-cell.done:hover { background: var(--hot); box-shadow: none; }
-    .hg-cell:active { filter: brightness(.95); }
-    .hg-goal {
-      display: flex; align-items: center; gap: 8px; margin-top: 6px;
-      font-size: 12px; font-weight: 600; color: var(--dim);
-    }
-    .hg-goal.met { color: var(--good); }
-    .hg-step-btn {
-      width: 26px; height: 26px; border-radius: 7px; padding: 0;
+    .hg-today { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .hg-btn {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      min-height: 52px; padding: 8px 12px; border-radius: 12px; cursor: pointer;
       border: 1px solid var(--border); background: var(--panel); color: var(--ink);
-      font-family: var(--font); font-size: 14px; font-weight: 600; line-height: 1;
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-family: var(--font); font-size: 15px; font-weight: 600; text-align: left;
+      text-transform: capitalize; letter-spacing: -.005em;
+      transition: background .12s, border-color .12s, color .12s;
     }
-    .hg-step-btn:hover:not(:disabled) { border-color: #c9cede; color: var(--hot); }
-    .hg-step-btn:disabled { opacity: .35; cursor: default; }
+    .hg-btn-name { min-width: 0; overflow-wrap: break-word; }
+    .hg-btn-mark {
+      flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%;
+      border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center;
+      font-size: 12px; line-height: 1; color: transparent;
+    }
+    .hg-btn:hover:not(:disabled) { border-color: #c9cede; }
+    .hg-btn.done, .hg-btn.done:hover { background: var(--hot); border-color: var(--hot); color: #fff; }
+    .hg-btn.done .hg-btn-mark { border-color: rgba(255,255,255,.7); color: #fff; }
+    .hg-btn.removing .hg-btn-mark { border-color: var(--border); color: var(--dim); }
+    .hg-btn.removing { border-style: dashed; }
+    .hg-btn:active:not(:disabled) { filter: brightness(.96); }
+    .hg-btn:disabled { opacity: .45; cursor: default; }
+    /* One column on very narrow screens so names like "Meditation" don't break mid-word. */
+    @media (max-width: 359px) { .hg-today { grid-template-columns: minmax(0, 1fr); } }
+    .hg-note { grid-column: 1 / -1; font-size: 12px; color: var(--dim); text-align: center; padding-top: 2px; }
     .hg-empty { text-align: center; color: var(--dim); padding: 18px 0 4px; font-size: 13px; }
+
+    /* History card */
+    .hh-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 9px; padding: 2px; background: var(--panel); }
+    .hh-seg button {
+      border: none; background: none; cursor: pointer; border-radius: 7px; padding: 4px 11px;
+      font-family: var(--font); font-size: 12px; font-weight: 600; color: var(--dim);
+    }
+    .hh-seg button.on { background: var(--bg2); color: var(--hot); box-shadow: 0 1px 2px rgba(15,23,42,.08); }
+    .hh-name {
+      font-size: 13px; font-weight: 600; color: var(--ink); text-transform: capitalize;
+      overflow-wrap: break-word; min-width: 0;
+    }
+    /* 7D: name left, 7 small read-only squares right (today rightmost) */
+    .hh-row7 { display: grid; grid-template-columns: minmax(88px, 1fr) repeat(7, minmax(18px, 26px)); gap: 4px; align-items: center; }
+    .hh-row7 + .hh-row7 { margin-top: 6px; }
+    .hh-dayhead { text-align: center; font-size: 10px; font-weight: 600; color: var(--dim); line-height: 1.25; }
+    .hh-dayhead b { display: block; font-size: 12px; color: var(--dim); }
+    .hh-dayhead.today, .hh-dayhead.today b { color: var(--hot); }
+    .hh-sq { aspect-ratio: 1; border-radius: 4px; background: var(--border-soft); }
+    .hh-sq.done { background: var(--hot); }
+    /* 1.5px card-surface gap, then the ring */
+    .hh-sq.today { box-shadow: 0 0 0 1.5px var(--bg2), 0 0 0 3px var(--hot-soft); }
+    .hh-sq.done.today { box-shadow: 0 0 0 1.5px var(--bg2), 0 0 0 3px var(--hot); }
+    .hh-sq.future { background: transparent; }
+    /* 3M: GitHub-style — 13 week columns × 7 weekday rows (Sun top), today's week last */
+    .hh-block3 + .hh-block3 { margin-top: 16px; }
+    .hh-block3 .hh-name { display: block; margin-bottom: 6px; }
+    /* Squares cap at 20px so 4–5 habits don't become a 2,000px scroll on wide phones. */
+    .hh-map { display: grid; grid-template-columns: 14px repeat(13, minmax(0, 20px)); gap: 3px; }
+    .hh-months { display: grid; grid-template-columns: 14px repeat(13, minmax(0, 20px)); gap: 3px; margin-bottom: 3px; }
+    .hh-months span { font-size: 10px; font-weight: 600; color: var(--dim); white-space: nowrap; overflow: visible; }
+    .hh-wd { font-size: 9px; font-weight: 600; color: var(--faint); line-height: 16px; text-align: left; }
+    .hh-col { display: grid; grid-template-rows: repeat(7, auto); gap: 3px; }
+    .hh-map .hh-sq { border-radius: 3px; }
 
     /* Nightly Check-In (NRC) card */
     #nrc-card {
@@ -1878,17 +1891,6 @@
       transition: background .12s;
     }
     .habit-add-btn:hover { background: #4347cf; }
-    /* 2026-11-07: weekly target picked when the habit is added */
-    .habit-add-goal {
-      flex: none;
-      background: var(--panel);
-      color: var(--ink);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-family: var(--font);
-      font-size: 14px;
-      padding: 0 8px;
-    }
 
     /* 7-Day Goals — streak ring grid */
     .streak-grid {
@@ -2609,7 +2611,7 @@
     <!-- Journal — free-form notes timestamped to-the-minute, cross-referenced
          with WHOOP / weight / habits when answering personal-assistant questions.
          2026-11-07: the day navigator moved INTO this card's header (it only
-         ever scoped the journal; the grid below has its own week paging).
+         ever scoped the journal). 2026-12-13b: the Habits buttons below follow it too.
          2026-12-02: Journal card moved ABOVE the habit grid (Ethan). -->
     <div class="card" id="journal-card">
       <div class="journal-header">
@@ -2629,32 +2631,39 @@
       <div id="journal-history-list" class="journal-list" hidden></div>
     </div>
 
-    <!-- Habit grid (ported from Growth v9, 2026-11-07): one row per habit, name
-         above a 7-cell strip (trailing 7 days, today rightmost). Tap a cell to
-         toggle that day. Sits below the Journal card since 2026-12-02. Green/blank only — no red "missed" state on purpose.
-         Cell/stepper/remove clicks are delegated from #hg-grid via data-*
-         attributes (no habit names inside inline handlers — see renderHabitGrid). -->
+    <!-- Habits (2026-12-13b): TODAY's toggle buttons, one per habit, for the day
+         the Journal card's ‹ Today › navigator is on (backfill = step back a day).
+         Toggle/remove clicks are delegated from #hg-today via data-* attributes
+         (no habit names inside inline handlers — see renderHabitGrid). Earlier
+         forms: Growth v9 7-day grid (11/07) → 3-day strip (12/13a). -->
     <div class="card" id="habits-card">
       <div class="hg-head">
-        <div class="hg-week-nav">
-          <button class="hg-nav-btn" onclick="hgNavWeek(1)" aria-label="Previous week">‹</button>
-          <button class="hg-week-label" id="hg-week-label" onclick="hgJumpToCurrentWeek()" title="Tap to jump back to today">Last 7 Days</button>
-          <button class="hg-nav-btn" id="hg-fwd-btn" onclick="hgNavWeek(-1)" aria-label="Next week">›</button>
+        <h2>Habits</h2>
+        <div class="hg-head-right">
+          <span class="hg-day-label" id="hg-day-label">Today</span>
+          <button class="hg-edit-btn" id="hg-edit-btn" onclick="hgToggleEditMode()">Edit</button>
         </div>
-        <button class="hg-edit-btn" id="hg-edit-btn" onclick="hgToggleEditMode()">Edit</button>
       </div>
-      <div class="hg-row" id="hg-day-header"></div>
-      <div id="hg-grid"></div>
+      <div class="hg-today" id="hg-today"></div>
       <div class="habit-add-row">
         <input class="habit-add-input" id="habit-add-input" type="text" placeholder="Add habit…"
                autocapitalize="none" autocomplete="off"
                onkeydown="if(event.key==='Enter')hgAddHabit()" />
-        <select class="habit-add-goal" id="habit-add-goal" aria-label="Weekly target">
-          <option value="1">1× / wk</option><option value="2">2× / wk</option><option value="3" selected>3× / wk</option>
-          <option value="4">4× / wk</option><option value="5">5× / wk</option><option value="6">6× / wk</option><option value="7">7× / wk</option>
-        </select>
         <button class="habit-add-btn" onclick="hgAddHabit()">Add</button>
       </div>
+    </div>
+
+    <!-- Habit history (2026-12-13b): read-only. 7D = trailing 7-day strip;
+         3M = 13-week square heatmap. View choice is a per-device convenience. -->
+    <div class="card" id="habit-history-card">
+      <div class="hg-head">
+        <h2>History</h2>
+        <div class="hh-seg" role="tablist" aria-label="History range">
+          <button id="hh-btn-7d" role="tab" onclick="hhSetView('7d')">7D</button>
+          <button id="hh-btn-3m" role="tab" onclick="hhSetView('3m')">3M</button>
+        </div>
+      </div>
+      <div id="hh-body"></div>
     </div>
 
     <!-- Habit Insights card removed 2026-05-26 (broken render + unused) -->
@@ -4076,7 +4085,7 @@ function toggleSettings() {
 // a last-quota entry = storage-full. Remove once the 9/24 bugs are settled.
 // Build marker (2026-10-03): shown first in Device diagnostics so a stale tab
 // or PWA still running old code is visible at a glance. Bump on every deploy.
-const APP_BUILD = '2026-12-12a';
+const APP_BUILD = '2026-12-13b';
 const STORE_BORN_KEY = 'device_store_born_v1';
 try { if (!localStorage.getItem(STORE_BORN_KEY)) localStorage.setItem(STORE_BORN_KEY, new Date().toISOString()); } catch(e) {}
 function renderDeviceDiag() {
@@ -7263,6 +7272,8 @@ function ensureHabitsListSeeded() {
 }
 
 // ─── Weekly aims (times per 7 days, per habit) ───────────────────────────────
+// 2026-12-13: no longer shown or editable (Ethan). Still stored + synced via the
+// Sheet's Habit List, so turning them back on is display-only.
 function getHabitGoals() {
   const g = _readJsonKey(HABIT_GOALS_KEY, {});
   return (g && typeof g === 'object' && !Array.isArray(g)) ? g : {};
@@ -7271,13 +7282,6 @@ function getHabitGoal(habit) {
   const g = getHabitGoals()[habit];
   if (typeof g === 'number' && g >= 1 && g <= 7) return g;
   return HABIT_GOAL_SEED[habit] !== undefined ? HABIT_GOAL_SEED[habit] : HABIT_DEFAULT_GOAL;
-}
-function adjustHabitGoal(habit, delta) {
-  const g = getHabitGoals();
-  g[habit] = Math.min(7, Math.max(1, getHabitGoal(habit) + delta));
-  safeSetItem(HABIT_GOALS_KEY, JSON.stringify(g));
-  pushHabitListToSheet();
-  renderHabitGrid();
 }
 
 function getHabitsData() {
@@ -7339,119 +7343,144 @@ function renderHabits() {
   if (typeof renderJournal === 'function') renderJournal();
 }
 
-// ── Habit grid (ported from Growth v9, 2026-11-07) ──────────────────────────
-// Rows = the device-local habit list; columns = a trailing 7-day window ending
-// (today − 7·hgWeekOffset). Trailing windows, not calendar weeks. Back chevron
-// is unbounded, forward stops at the current window, the label jumps home.
-// Every cell is tappable, so paging back = backfill. Reads and writes go
-// through the SAME store + queue as the Train mirror (getHabitsData /
-// setHabitForDate) — no second sync path.
-let hgWeekOffset = 0;
+// ── Habits: today's buttons + History card (2026-12-13b) ────────────────────
+// Rows = the device-local habit list. The buttons act on habitViewDate (the
+// Journal's day navigator), so stepping the journal back a day is how you
+// backfill. History is read-only and always anchored to today. Reads and
+// writes go through the SAME store + queue as the Train mirror
+// (getHabitsData / setHabitForDate) — no second sync path.
+// renderHabitGrid() keeps its name: sync repaints, day rollover, add/remove
+// and the Train mirror all call it.
+const HH_VIEW_KEY = 'power_habit_history_view_v1';   // '7d' | '3m' — per-device convenience
 let hgEditMode = false;
 
-function hgWindowDates() {
-  const td = today();
-  const out = [];
-  for (let i = 6; i >= 0; i--) out.push(shiftDate(td, -i - hgWeekOffset * 7));
-  return out;
-}
-function hgNavWeek(deltaBack) {
-  hgWeekOffset = Math.max(0, hgWeekOffset + deltaBack);
-  renderHabitGrid();
-}
-function hgJumpToCurrentWeek() {
-  if (hgWeekOffset === 0) return;
-  hgWeekOffset = 0;
-  renderHabitGrid();
-}
 function hgToggleEditMode() {
   hgEditMode = !hgEditMode;
   renderHabitGrid();
 }
+function hhGetView() {
+  try { return localStorage.getItem(HH_VIEW_KEY) === '3m' ? '3m' : '7d'; } catch (e) { return '7d'; }
+}
+function hhSetView(v) {
+  safeSetItem(HH_VIEW_KEY, v === '3m' ? '3m' : '7d');
+  renderHabitHistory();
+}
 
 function renderHabitGrid() {
-  const grid = document.getElementById('hg-grid');
-  if (!grid) return;
+  const wrap = document.getElementById('hg-today');
+  if (!wrap) return;
   ensureHabitsListSeeded();
   const td = today();
-  const days = hgWindowDates();
+  const day = habitViewDate;
+  const isFuture = day > td;
   const habits = getHabitsList();
-  const data = getHabitsData();
+  const dayData = getHabitsForDate(day);
 
-  const label = document.getElementById('hg-week-label');
+  const label = document.getElementById('hg-day-label');
   if (label) {
-    const short = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    label.textContent = hgWeekOffset === 0 ? 'Last 7 Days' : short(days[0]) + ' – ' + short(days[6]);
-    label.classList.toggle('past', hgWeekOffset !== 0);
+    label.textContent = day === td ? 'Today' : fmtDate(day);
+    label.classList.toggle('past', day !== td);
   }
-  const fwd = document.getElementById('hg-fwd-btn');
-  if (fwd) fwd.disabled = (hgWeekOffset === 0);
   const editBtn = document.getElementById('hg-edit-btn');
   if (editBtn) editBtn.textContent = hgEditMode ? 'Done' : 'Edit';
 
-  const head = document.getElementById('hg-day-header');
-  if (head) head.innerHTML = days.map(d => {
-    const dt = new Date(d + 'T12:00:00');
-    return '<div class="hg-day' + (d === td ? ' today' : '') + '">' +
-             '<span class="dow">' + dt.toLocaleDateString('en-US', { weekday: 'narrow' }) + '</span>' +
-             '<span class="dom">' + dt.getDate() + '</span>' +
-           '</div>';
-  }).join('');
-
   if (!habits.length) {
-    grid.innerHTML = '<div class="hg-empty">No habits yet. Add one below.</div>';
-    return;
+    wrap.innerHTML = '<div class="hg-empty" style="grid-column:1/-1">No habits yet. Add one below.</div>';
+  } else {
+    // Habit names ride in data-habit attributes (HTML-escaped by esc) and are read
+    // back via dataset in the delegated click handler — never interpolated into
+    // inline JS, so apostrophes/backslashes/quotes in a name can't break a handler
+    // (the Growth v8 "don't snooze" bug).
+    wrap.innerHTML = habits.map(h => {
+      const hA = esc(h);
+      const done = !!(dayData[h] && dayData[h].done);
+      if (hgEditMode) {
+        return '<button class="hg-btn removing" data-act="remove" data-habit="' + hA + '" aria-label="Remove habit ' + hA + '">' +
+                 '<span class="hg-btn-name">' + hA + '</span><span class="hg-btn-mark">✕</span></button>';
+      }
+      return '<button class="hg-btn' + (done ? ' done' : '') + '" data-act="toggle" data-habit="' + hA + '"' +
+               ' aria-pressed="' + done + '"' + (isFuture ? ' disabled' : '') +
+               ' aria-label="' + hA + ' ' + fmtDate(day) + (done ? ' — done, tap to unmark' : ' — tap to mark done') + '">' +
+               '<span class="hg-btn-name">' + hA + '</span><span class="hg-btn-mark">✓</span></button>';
+    }).join('') + (isFuture && !hgEditMode ? '<div class="hg-note">That day hasn’t happened yet.</div>' : '');
   }
-  // Habit names ride in data-habit attributes (HTML-escaped by esc) and are read
-  // back via dataset in the delegated click handler — never interpolated into
-  // inline JS, so apostrophes/backslashes/quotes in a name can't break a handler
-  // (the Growth v8 "don't snooze" bug).
-  grid.innerHTML = habits.map(h => {
-    const hA = esc(h);
-    let doneCount = 0;
-    const cells = days.map(d => {
-      const done = !!(data[d] && data[d][h] && data[d][h].done);
-      if (done) doneCount++;
-      return '<button class="hg-cell' + (done ? ' done' : '') + (d === td ? ' today' : '') + '"' +
-               ' data-act="toggle" data-habit="' + hA + '" data-date="' + d + '"' +
-               ' aria-pressed="' + done + '"' +
-               ' aria-label="' + hA + ' ' + fmtDate(d) + (done ? ' — done, tap to unmark' : ' — tap to mark done') + '"' +
-               ' title="' + fmtDate(d) + (done ? ' ✓' : '') + '"></button>';
-    }).join('');
-    const goal = getHabitGoal(h);
-    const met = doneCount >= goal;
-    const goalLine = hgEditMode
-      ? '<div class="hg-goal">Aim' +
-          '<button class="hg-step-btn" data-act="goal" data-delta="-1" data-habit="' + hA + '"' + (goal <= 1 ? ' disabled' : '') + ' aria-label="Lower aim for ' + hA + '">−</button>' +
-          '<span>' + goal + '× / week</span>' +
-          '<button class="hg-step-btn" data-act="goal" data-delta="1" data-habit="' + hA + '"' + (goal >= 7 ? ' disabled' : '') + ' aria-label="Raise aim for ' + hA + '">+</button>' +
-        '</div>'
-      : '<div class="hg-goal' + (met ? ' met' : '') + '">' + doneCount + ' of ' + goal +
-          (hgWeekOffset === 0 ? ' this week' : '') + (met ? ' ✓' : '') + '</div>';
-    return '<div class="hg-block">' +
-             '<div class="hg-title-row">' +
-               (hgEditMode ? '<button class="habit-remove-btn" data-act="remove" data-habit="' + hA + '" aria-label="Remove habit ' + hA + '">✕</button>' : '') +
-               '<span class="hg-title">' + hA + '</span>' +
-             '</div>' +
-             '<div class="hg-row">' + cells + '</div>' +
-             goalLine +
-           '</div>';
-  }).join('');
+  renderHabitHistory();
 }
 
-// One delegated listener for every grid button (cells, aim steppers, remove).
+function renderHabitHistory() {
+  const body = document.getElementById('hh-body');
+  if (!body) return;
+  const view = hhGetView();
+  const b7 = document.getElementById('hh-btn-7d'), b3 = document.getElementById('hh-btn-3m');
+  if (b7) { b7.classList.toggle('on', view === '7d'); b7.setAttribute('aria-selected', view === '7d'); }
+  if (b3) { b3.classList.toggle('on', view === '3m'); b3.setAttribute('aria-selected', view === '3m'); }
+  const habits = getHabitsList();
+  if (!habits.length) { body.innerHTML = '<div class="hg-empty">Nothing to show yet.</div>'; return; }
+  const data = getHabitsData();
+  const td = today();
+  const isDone = (d, h) => !!(data[d] && data[d][h] && data[d][h].done);
+  const sq = (d, h, extra) => {
+    const done = isDone(d, h);
+    return '<div class="hh-sq' + (done ? ' done' : '') + (d === td ? ' today' : '') + (extra || '') + '"' +
+             ' title="' + fmtDate(d) + (done ? ' ✓' : '') + '"></div>';
+  };
+
+  if (view === '7d') {
+    const days = [];
+    for (let i = 6; i >= 0; i--) days.push(shiftDate(td, -i));
+    const head = '<div class="hh-row7" aria-hidden="true"><div></div>' + days.map(d => {
+      const dt = new Date(d + 'T12:00:00');
+      return '<div class="hh-dayhead' + (d === td ? ' today' : '') + '">' +
+               dt.toLocaleDateString('en-US', { weekday: 'narrow' }) + '<b>' + dt.getDate() + '</b></div>';
+    }).join('') + '</div>';
+    body.innerHTML = head + habits.map(h =>
+      '<div class="hh-row7"><span class="hh-name">' + esc(h) + '</span>' + days.map(d => sq(d, h)).join('') + '</div>'
+    ).join('');
+    return;
+  }
+
+  // 3M: 13 week columns (Sun→Sat), the last one is the week containing today.
+  const WEEKS = 13;
+  const dow = new Date(td + 'T12:00:00').getDay();          // 0 = Sun
+  const start = shiftDate(td, -dow - (WEEKS - 1) * 7);      // Sunday of the first column
+  const cols = [];
+  for (let w = 0; w < WEEKS; w++) {
+    const col = [];
+    for (let r = 0; r < 7; r++) col.push(shiftDate(start, w * 7 + r));
+    cols.push(col);
+  }
+  // Month label over the column holding the 1st of a month. The first column gets
+  // its own month's label only when no 1st lands in the next two columns (else
+  // the two labels collide, e.g. "SepOct").
+  const mon = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short' });
+  const firstOf = col => col.find(d => d.slice(8) === '01');
+  const months = '<div class="hh-months" aria-hidden="true"><span></span>' + cols.map((col, i) => {
+    const f = firstOf(col);
+    if (f) return '<span>' + mon(f) + '</span>';
+    if (i === 0 && !firstOf(cols[1]) && !firstOf(cols[2])) return '<span>' + mon(col[0]) + '</span>';
+    return '<span></span>';
+  }).join('') + '</div>';
+  const wd = '<div class="hh-col" aria-hidden="true">' + ['', 'M', '', 'W', '', 'F', ''].map(l => '<div class="hh-wd">' + l + '</div>').join('') + '</div>';
+  body.innerHTML = habits.map(h =>
+    '<div class="hh-block3"><span class="hh-name">' + esc(h) + '</span>' + months +
+      '<div class="hh-map">' + wd + cols.map(col =>
+        '<div class="hh-col">' + col.map(d => d > td ? '<div class="hh-sq future"></div>' : sq(d, h)).join('') + '</div>'
+      ).join('') + '</div>' +
+    '</div>'
+  ).join('');
+}
+
+// One delegated listener for the day buttons (toggle, and remove in Edit mode).
 (function wireHabitGrid() {
-  const grid = document.getElementById('hg-grid');
-  if (!grid) return;
-  grid.addEventListener('click', ev => {
+  const wrap = document.getElementById('hg-today');
+  if (!wrap) return;
+  wrap.addEventListener('click', ev => {
     const btn = ev.target.closest('button[data-act]');
-    if (!btn || !grid.contains(btn)) return;
+    if (!btn || !wrap.contains(btn) || btn.disabled) return;
     const habit = btn.dataset.habit;
     if (!habit) return;
-    const act = btn.dataset.act;
-    if (act === 'toggle')      toggleHabitCell(habit, btn.dataset.date);
-    else if (act === 'goal')   adjustHabitGoal(habit, parseInt(btn.dataset.delta, 10) || 0);
-    else if (act === 'remove') removeHabitFromList(habit);
+    if (btn.dataset.act === 'toggle')      toggleHabitCell(habit, habitViewDate);
+    else if (btn.dataset.act === 'remove') removeHabitFromList(habit);
   });
 })();
 
@@ -7459,7 +7488,7 @@ function renderHabitGrid() {
 // row, so its notes (incl. the Train tab's "[plan] Focus" mirror line on
 // `exercise`) and duration ride along unchanged in the setHabit payload.
 function toggleHabitCell(habit, date) {
-  if (!habit || !/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return;
+  if (!habit || !/^\d{4}-\d{2}-\d{2}$/.test(date || '') || date > today()) return;
   const cur = getHabitsForDate(date)[habit];
   setHabitForDate(date, habit, { done: !(cur && cur.done) });
   renderHabitGrid();
@@ -7476,15 +7505,11 @@ function hgAddHabit() {
   if (list.includes(name)) { showToast('Habit already exists'); return; }
   list.push(name);
   saveHabitsList(list);
-  // 2026-11-07: store the weekly target chosen in the add row (was always the default 3)
-  const goalSel = document.getElementById('habit-add-goal');
-  const goal = goalSel ? Math.min(7, Math.max(1, parseInt(goalSel.value, 10) || HABIT_DEFAULT_GOAL)) : HABIT_DEFAULT_GOAL;
-  const g = getHabitGoals(); g[name] = goal; safeSetItem(HABIT_GOALS_KEY, JSON.stringify(g));
+  // 2026-12-13: no target picker any more; the hidden aim falls back to the default.
   input.value = '';
-  if (goalSel) goalSel.value = String(HABIT_DEFAULT_GOAL);
   pushHabitListToSheet();
   renderHabitGrid();
-  showToast('✓ Added "' + name + '" · ' + goal + '× / week');
+  showToast('✓ Added "' + name + '"');
 }
 
 function removeHabitFromList(habit) {
