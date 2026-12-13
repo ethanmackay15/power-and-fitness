@@ -1465,7 +1465,7 @@
     /* Habits (2026-12-13b, Ethan): the main card is TODAY's buttons — one toggle
        pill per habit for the day the Journal's ‹ Today › navigator is on (so
        backfill = step the journal back a day). A separate History card below
-       shows a 7-day strip or a 3-month square heatmap (7D | 3M toggle). No
+       shows a 7-day strip or a 6-month square heatmap (7D | 6M toggle). No
        counts, %s or weekly aims anywhere (dropped 2026-12-13: they read as a
        grade on busy weeks). Done = the accent (indigo; pink on treat days via
        body.sat), not done = hairline gray. No red/missed state on purpose. */
@@ -1535,16 +1535,22 @@
     .hh-sq.today { box-shadow: 0 0 0 1.5px var(--bg2), 0 0 0 3px var(--hot-soft); }
     .hh-sq.done.today { box-shadow: 0 0 0 1.5px var(--bg2), 0 0 0 3px var(--hot); }
     .hh-sq.future { background: transparent; }
-    /* 3M: GitHub-style — 13 week columns × 7 weekday rows (Sun top), today's week last */
-    .hh-block3 + .hh-block3 { margin-top: 16px; }
-    .hh-block3 .hh-name { display: block; margin-bottom: 6px; }
-    /* Squares cap at 20px so 4–5 habits don't become a 2,000px scroll on wide phones. */
-    .hh-map { display: grid; grid-template-columns: 14px repeat(13, minmax(0, 20px)); gap: 3px; }
-    .hh-months { display: grid; grid-template-columns: 14px repeat(13, minmax(0, 20px)); gap: 3px; margin-bottom: 3px; }
-    .hh-months span { font-size: 10px; font-weight: 600; color: var(--dim); white-space: nowrap; overflow: visible; }
-    .hh-wd { font-size: 9px; font-weight: 600; color: var(--faint); line-height: 16px; text-align: left; }
-    .hh-col { display: grid; grid-template-rows: repeat(7, auto); gap: 3px; }
-    .hh-map .hh-sq { border-radius: 3px; }
+    /* 6M (2026-12-13c, was 3M/13 weeks): GitHub-style — 26 week columns × 7 weekday
+       rows (Sun top), today's week last. ONE grid per habit (column-major flow:
+       7 weekday labels, then 7 squares per week) so the M/W/F labels stay on their
+       rows at any square size (~8px at 320 wide, capped at 14px). */
+    .hh-heat + .hh-heat { margin-top: 14px; }
+    .hh-heat .hh-name { display: block; margin-bottom: 5px; }
+    .hh-months, .hh-map {
+      display: grid; grid-template-columns: 12px repeat(26, minmax(0, 14px)); column-gap: 2px;
+    }
+    .hh-months { margin-bottom: 3px; }
+    .hh-months span { font-size: 10px; font-weight: 600; color: var(--dim); white-space: nowrap; overflow: visible; line-height: 1; }
+    .hh-map { grid-template-rows: repeat(7, auto); grid-auto-flow: column; row-gap: 2px; }
+    .hh-wd { font-size: 8px; font-weight: 600; color: var(--faint); line-height: 1; align-self: center; }
+    .hh-map .hh-sq { border-radius: 2px; }
+    .hh-map .hh-sq.today { box-shadow: 0 0 0 1px var(--bg2), 0 0 0 2.5px var(--hot-soft); }
+    .hh-map .hh-sq.done.today { box-shadow: 0 0 0 1px var(--bg2), 0 0 0 2.5px var(--hot); }
 
     /* Nightly Check-In (NRC) card */
     #nrc-card {
@@ -2654,13 +2660,13 @@
     </div>
 
     <!-- Habit history (2026-12-13b): read-only. 7D = trailing 7-day strip;
-         3M = 13-week square heatmap. View choice is a per-device convenience. -->
+         6M = 26-week square heatmap. View choice is a per-device convenience. -->
     <div class="card" id="habit-history-card">
       <div class="hg-head">
         <h2>History</h2>
         <div class="hh-seg" role="tablist" aria-label="History range">
           <button id="hh-btn-7d" role="tab" onclick="hhSetView('7d')">7D</button>
-          <button id="hh-btn-3m" role="tab" onclick="hhSetView('3m')">3M</button>
+          <button id="hh-btn-6m" role="tab" onclick="hhSetView('6m')">6M</button>
         </div>
       </div>
       <div id="hh-body"></div>
@@ -4085,7 +4091,7 @@ function toggleSettings() {
 // a last-quota entry = storage-full. Remove once the 9/24 bugs are settled.
 // Build marker (2026-10-03): shown first in Device diagnostics so a stale tab
 // or PWA still running old code is visible at a glance. Bump on every deploy.
-const APP_BUILD = '2026-12-13b';
+const APP_BUILD = '2026-12-13c';
 const STORE_BORN_KEY = 'device_store_born_v1';
 try { if (!localStorage.getItem(STORE_BORN_KEY)) localStorage.setItem(STORE_BORN_KEY, new Date().toISOString()); } catch(e) {}
 function renderDeviceDiag() {
@@ -7351,7 +7357,7 @@ function renderHabits() {
 // (getHabitsData / setHabitForDate) — no second sync path.
 // renderHabitGrid() keeps its name: sync repaints, day rollover, add/remove
 // and the Train mirror all call it.
-const HH_VIEW_KEY = 'power_habit_history_view_v1';   // '7d' | '3m' — per-device convenience
+const HH_VIEW_KEY = 'power_habit_history_view_v1';   // '7d' | '6m' ('3m' = old long view → 6m) — per-device convenience
 let hgEditMode = false;
 
 function hgToggleEditMode() {
@@ -7359,10 +7365,10 @@ function hgToggleEditMode() {
   renderHabitGrid();
 }
 function hhGetView() {
-  try { return localStorage.getItem(HH_VIEW_KEY) === '3m' ? '3m' : '7d'; } catch (e) { return '7d'; }
+  try { const v = localStorage.getItem(HH_VIEW_KEY); return (v === '6m' || v === '3m') ? '6m' : '7d'; } catch (e) { return '7d'; }
 }
 function hhSetView(v) {
-  safeSetItem(HH_VIEW_KEY, v === '3m' ? '3m' : '7d');
+  safeSetItem(HH_VIEW_KEY, v === '6m' ? '6m' : '7d');
   renderHabitHistory();
 }
 
@@ -7411,9 +7417,9 @@ function renderHabitHistory() {
   const body = document.getElementById('hh-body');
   if (!body) return;
   const view = hhGetView();
-  const b7 = document.getElementById('hh-btn-7d'), b3 = document.getElementById('hh-btn-3m');
+  const b7 = document.getElementById('hh-btn-7d'), b6 = document.getElementById('hh-btn-6m');
   if (b7) { b7.classList.toggle('on', view === '7d'); b7.setAttribute('aria-selected', view === '7d'); }
-  if (b3) { b3.classList.toggle('on', view === '3m'); b3.setAttribute('aria-selected', view === '3m'); }
+  if (b6) { b6.classList.toggle('on', view === '6m'); b6.setAttribute('aria-selected', view === '6m'); }
   const habits = getHabitsList();
   if (!habits.length) { body.innerHTML = '<div class="hg-empty">Nothing to show yet.</div>'; return; }
   const data = getHabitsData();
@@ -7439,8 +7445,8 @@ function renderHabitHistory() {
     return;
   }
 
-  // 3M: 13 week columns (Sun→Sat), the last one is the week containing today.
-  const WEEKS = 13;
+  // 6M: 26 week columns (Sun→Sat), the last one is the week containing today.
+  const WEEKS = 26;
   const dow = new Date(td + 'T12:00:00').getDay();          // 0 = Sun
   const start = shiftDate(td, -dow - (WEEKS - 1) * 7);      // Sunday of the first column
   const cols = [];
@@ -7460,11 +7466,12 @@ function renderHabitHistory() {
     if (i === 0 && !firstOf(cols[1]) && !firstOf(cols[2])) return '<span>' + mon(col[0]) + '</span>';
     return '<span></span>';
   }).join('') + '</div>';
-  const wd = '<div class="hh-col" aria-hidden="true">' + ['', 'M', '', 'W', '', 'F', ''].map(l => '<div class="hh-wd">' + l + '</div>').join('') + '</div>';
+  // Column-major grid: the first 7 children fill the label column, then each week's 7 squares.
+  const wd = ['', 'M', '', 'W', '', 'F', ''].map(l => '<div class="hh-wd" aria-hidden="true">' + l + '</div>').join('');
   body.innerHTML = habits.map(h =>
-    '<div class="hh-block3"><span class="hh-name">' + esc(h) + '</span>' + months +
+    '<div class="hh-heat"><span class="hh-name">' + esc(h) + '</span>' + months +
       '<div class="hh-map">' + wd + cols.map(col =>
-        '<div class="hh-col">' + col.map(d => d > td ? '<div class="hh-sq future"></div>' : sq(d, h)).join('') + '</div>'
+        col.map(d => d > td ? '<div class="hh-sq future"></div>' : sq(d, h)).join('')
       ).join('') + '</div>' +
     '</div>'
   ).join('');
