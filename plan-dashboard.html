@@ -248,6 +248,10 @@
 </head>
 <body>
 <!-- CHANGELOG (moved out of the visible footer in v95, newest first):
+v130 · 2026-12-20 · 12/19 DEXA (14.1% / 25.3 fat / 147.0 lean) added to the baked fallbacks; DEXA chip default → 12/19; MAINT_CAL fallback 2,710 → 2,850 (10/24→12/19 span TDEE). Live view reads the scan from the Sheet DEXA tab. Pre-change copy: archive/plan-dashboard-v129-2026-12-20-pre-dexa-1219.html.
+v129 · 2026-12-15 · Cut moved up 2 wk to 1/24 (Ethan), durations kept: maintenance to 1/23; cut 1/24–3/12 (DEXA 3/13); diet break 3/13–3/27; cut 3/28–4/30 (DEXA 5/01); maintenance 5/01–6/11; first bulk 6/12–8/20 (DEXA 8/21). Sierra exit back to 6/1.
+v128 · 2026-12-15 · Schedule re-set by Ethan: maintenance extended to 2/06 (15 wk); cut 2/07–3/26 (7 wk, DEXA 3/27); diet break 3/27–4/10; cut 4/11–5/14 (5 wk, DEXA 5/15); maintenance 5/15–6/25 (6 wk); first bulk 6/26–9/03 (10 wk, DEXA 9/04). Live phases from Config (updated 12/15).
+v127 · 2026-12-06 · Whole schedule pushed 2 wk (Ethan): maintenance extended to 1/16 (12 wk); cut 1/17–2/19 (DEXA 2/20); maintenance 2/20–3/12; first bulk 3/13–5/22 (DEXA 5/22); cut 5/23–6/25 (DEXA 6/26); maintenance 6/26–7/24. Live phases from Config (updated same day); this is the baked fallback.
 v126 · 2026-11-29 · Maintenance 6/12–7/10 (4 wk) added after the June cut (Ethan); starts on the 6/12 DEXA day. Nothing planned after 7/10. Live phases from Config (updated same day); this is the baked fallback.
 v125 · 2026-11-29 · 2027 plan re-set again (Ethan): cut 1/03–2/05; maintenance 2/06–2/26 (3 wk, starts on the 2/06 DEXA day); first bulk 2/27–5/08 (10 wk); cut 5/09–6/11 (5 wk); DEXA 6/12. The 4/18–5/15 maintenance block is gone. Live phases from Config (updated same day); this is the baked fallback. MILESTONES_RAW: 4/17 DEXA → 5/08 (bulk end). Pre-change copy: archive/plan-dashboard-v124-2026-11-29-pre-feb-maint.html.
 v124 · 2026-11-29 · 2027 plan re-set (Ethan): maintenance ends 1/02; cut 1/03–2/06 (5 wk); first bulk 2/07–4/17 (10 wk); maintenance 4/18–5/15; cut 5/16–6/12; nothing planned after 6/12. Live phases come from the Config tab (updated the same day); this is the baked fallback. MILESTONES_RAW: 2/13 DEXA → 2/06, + 4/17 and 6/12. Pre-change copy: archive/plan-dashboard-v123-2026-11-29-pre-2027-plan.html.
@@ -345,7 +349,7 @@ v96 · 2026-10-24 · 10/24 cut-end DEXA (13.4% / 23.9 fat / 146.8 lean) added to
     <div id="paceChart" style="margin-top:16px"></div>
   </div>
 
-  <p style="font-size:11px;color:var(--faint);margin-top:16px"><span id="dataStatus">Loading live data…</span> · v126</p>
+  <p style="font-size:11px;color:var(--faint);margin-top:16px"><span id="dataStatus">Loading live data…</span> · v130</p>
 </div>
 
 <script>
@@ -365,12 +369,12 @@ let PHASES = [
   {type:'cut',   start:'2026-08-02', end:'2026-09-12', label:'Cut', short:'Cut'},
   {type:'maint', start:'2026-09-13', end:'2026-09-19', label:'Maintenance (1 wk)', short:'Maintenance'},
   {type:'cut',   start:'2026-09-20', end:'2026-10-24', label:'Cut (5 wk)', short:'Cut'},
-  {type:'maint', start:'2026-10-25', end:'2027-01-02', label:'Maintenance (10 wk) — starts the day after the 10/24 cut-end DEXA; surgery 11/3, Thanksgiving 11/26, T test 12/05, DEXA 12/19 (maintenance check), Christmas in Charlottesville 12/23–1/1. The 12/06–12/19 cut was pulled 11/21; 11/29 the block was shortened to end 1/2 (Ethan)', short:'Maintenance'},
-  {type:'cut',   start:'2027-01-03', end:'2027-02-05', label:'Cut (5 wk) — starts right after the Christmas trip; DEXA 2/06', short:'Cut'},
-  {type:'maint', start:'2027-02-06', end:'2027-02-26', label:'Maintenance (3 wk) — starts on the 2/06 DEXA day; settle in before the first bulk', short:'Maintenance'},
-  {type:'bulk',  start:'2027-02-27', end:'2027-05-08', label:'FIRST bulk (10 wk) — first-ever surplus; DEXA 5/08', short:'Bulk'},
-  {type:'cut',   start:'2027-05-09', end:'2027-06-11', label:'Cut (5 wk) — straight in from the bulk; DEXA 6/12', short:'Cut'},
-  {type:'maint', start:'2027-06-12', end:'2027-07-10', label:'Maintenance (4 wk) — starts on the 6/12 DEXA day; phases after 7/10 are undecided', short:'Maintenance'},
+  {type:'maint', start:'2026-10-25', end:'2027-01-23', label:'Maintenance (13 wk; extended 12/15 from 1/16 to 1/23) — starts the day after the 10/24 cut-end DEXA; surgery 11/3, Thanksgiving 11/26, T test 12/05, DEXA 12/19 (maintenance check), Christmas in Charlottesville 12/23–1/1. The 12/06–12/19 cut was pulled 11/21; 11/29 the block was shortened to end 1/2; 12/06 extended back to 1/16 (Ethan)', short:'Maintenance'},
+  {type:'cut',   start:'2027-01-24', end:'2027-03-12', label:'Cut (7 wk) — starts the week after MLK weekend; DEXA 3/13', short:'Cut'},
+  {type:'maint', start:'2027-03-13', end:'2027-03-27', label:'Diet break (2 wk) — starts on the 3/13 DEXA day', short:'Maintenance'},
+  {type:'cut',   start:'2027-03-28', end:'2027-04-30', label:'Cut (5 wk) — second leg after the diet break; DEXA 5/01', short:'Cut'},
+  {type:'maint', start:'2027-05-01', end:'2027-06-11', label:'Maintenance (6 wk) — starts on the 5/01 DEXA day; Sierra last day 6/1 + move fall here', short:'Maintenance'},
+  {type:'bulk',  start:'2027-06-12', end:'2027-08-20', label:'FIRST bulk (10 wk) — first-ever surplus, in Charlottesville; DEXA 8/21; phases after 8/20 are undecided', short:'Bulk'},
 ];
 const FALLBACK_DEXADATA = { // measured composition on past scan days {bf%, fat lb, lean lb}
   '2026-01-31':{bf:18.4,fat:33.4,lean:140.4},
@@ -380,7 +384,8 @@ const FALLBACK_DEXADATA = { // measured composition on past scan days {bf%, fat 
   '2026-06-27':{bf:16.3,fat:30.0,lean:146.6},
   '2026-07-18':{bf:15.7,fat:28.6,lean:145.7},
   '2026-09-12':{bf:15.0,fat:26.9,lean:144.8},
-  '2026-10-24':{bf:13.4,fat:23.9,lean:146.8}   // v96: cut-end scan
+  '2026-10-24':{bf:13.4,fat:23.9,lean:146.8},  // v96: cut-end scan
+  '2026-12-19':{bf:14.1,fat:25.3,lean:147.0}   // v130: end of maintenance leg 1
 };
 // Planned scans not yet in the sheet. Auto-dropped once the date shows up in live DEXA data.
 // 2026-10-07: 11/14 scan dropped (no cut end to mark; 11 days post-op). Planned
@@ -389,7 +394,10 @@ const FALLBACK_DEXADATA = { // measured composition on past scan days {bf%, fat 
 // v123 (11/29) 12/19 DEXA re-booked as a maintenance check (no cut), BodySpec Marina 7:48a.
 // v124 (11/29) 2027 plan re-set by Ethan: 2/13 scan moved to 2/06 (cut end), + 4/17 (bulk end) and 6/12 (cut end).
 // v125 (11/29) maintenance 2/06–2/26 inserted before the bulk (Ethan); bulk-end scan 4/17 → 5/08.
-const MILESTONES_RAW = {'2026-09-12':'DEXA', '2026-10-24':'DEXA', '2026-12-19':'DEXA', '2027-02-06':'DEXA', '2027-05-08':'DEXA', '2027-06-12':'DEXA'};
+// v127 (12/06) whole 2027 schedule pushed 2 wk (Ethan): scans 2/06→2/20, 5/08→5/22, 6/12→6/26.
+// v128 (12/15) schedule re-set by Ethan: maint to 2/06; scans 2/20, 5/22, 6/26 → 3/27 (cut end), 5/15 (cut end), 9/04 (bulk end).
+const MILESTONES_RAW = {'2026-09-12':'DEXA', '2026-10-24':'DEXA', '2026-12-19':'DEXA', '2027-03-13':'DEXA', '2027-05-01':'DEXA', '2027-08-21':'DEXA'};
+// v129 (12/15, later) cut moved up 2 wk to 1/24, all durations kept: scans 3/27→3/13, 5/15→5/01, 9/04→8/21. Sierra exit = 6/1.
 const NOTES = { // contextual history annotations (travel, strategy landing) — rendered in-cell
   '2026-01-01':{ic:'✈',t:'To SF',k:'trip'},
   '2026-04-10':{ic:'✈',t:'To Philadelphia',k:'trip'},
@@ -496,7 +504,12 @@ const NOTES = { // contextual history annotations (travel, strategy landing) —
   // maintenance through the Christmas trip to 1/02, then cut 1/03–2/05 (5 wk, DEXA 2/06) →
   // maintenance 2/06–2/26 (3 wk) → FIRST bulk 2/27–5/08 (10 wk, DEXA 5/08) →
   // cut 5/09–6/11 (5 wk, DEXA 6/12) → maintenance 6/12–7/10 (4 wk, v126). Re-set again 11/29 (v125/v126).
-  // Nothing planned after 7/10; 7/11–9/30
+  // v127 (12/06): everything from 1/03 on pushed 2 wk — maint to 1/16, cut 1/17–2/19, maint 2/20–3/12,
+  // bulk 3/13–5/22, cut 5/23–6/25, maint 6/26–7/24.
+  // v128 (12/15, Ethan): maint to 2/06, cut 2/07–3/26 (7 wk), diet break 3/27–4/10, cut 4/11–5/14 (5 wk),
+  // maint 5/15–6/25 (6 wk), FIRST bulk 6/26–9/03 (10 wk).
+  // v129 (12/15 later, Ethan): all moved up 2 wk — maint to 1/23, cut 1/24–3/12, diet break 3/13–3/27, cut 3/28–4/30,
+  // maint 5/01–6/11, FIRST bulk 6/12–8/20. Sierra last day 6/1. Nothing planned after 8/20; 8/21–9/30
   // is shown but unplanned. No ALA+EGCG off-week notes in 2027 (see the 8/02 comment).
 };
 const CAL_START='2025-12-28', PLAN_END='2027-09-30';   // v94: extended 6/30 → 9/30/27 to show the Sierra exit → Charlottesville/UVA transition; 7/11+ has no phase yet (v126; undecided, painted neutral gray)
@@ -511,8 +524,9 @@ let GOAL_SCALE=174.4;   // v62: scale-frame goal (home scale reads ~2.1 lb under
 // Maintenance boundary for calorie coloring (per-day cells + weekly-average
 // chip). Baked fallback = the 6/27 DEXA-anchored TDEE; live copy from the
 // Config tab (`tdee`) since v23. v96: fallback → 2,710, the 9/12→10/24 span TDEE
-// with the step-push burn backed out (~2,700–2,720 at ~8k steps).
-let MAINT_CAL=2710;
+// with the step-push burn backed out (~2,700–2,720 at ~8k steps). v130: → 2,850, the
+// 10/24→12/19 maintenance-span TDEE (band ~2,790–2,910 at ~8,900 steps).
+let MAINT_CAL=2850;
 // Daily calorie cell only turns "over"-red at DAY_CAL_RED — NOT at maintenance. A treat
 // day near the ~3,050 ceiling shouldn't read as alarm-red; only a genuinely big day (~200
 // over the treat ceiling) does (Ethan, 7/12). The weekly-AVERAGE chip still reddens at
@@ -520,7 +534,7 @@ let MAINT_CAL=2710;
 const DAY_CAL_RED=3250;
 // v99: in a maintenance/bulk week the weekly-average chip reddens only this far above MAINT_CAL.
 const MAINT_WEEK_RED_MARGIN=250;
-const FALLBACK_CHIPS={weight:179.4, dexaBf:13.4, dexaDate:'2026-10-24', fatToLose:2.7};   // v96: DEXA fields → 10/24 scan (weight stays with the 9/06 snapshot)
+const FALLBACK_CHIPS={weight:179.4, dexaBf:14.1, dexaDate:'2026-12-19', fatToLose:4};   // v130: DEXA fields → 12/19 scan (weight stays with the 9/06 snapshot)
 // v61: when the baked snapshot above is regenerated, update this date — it's shown
 // in the offline banner so a stale snapshot announces its age instead of hiding it.
 // (With the last-good-pull cache below, the baked path only fires on a first-ever

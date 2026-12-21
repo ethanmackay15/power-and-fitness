@@ -2734,8 +2734,8 @@ const CFG = {
   // OLD scale); back to 0.65 on 9/22 as a deliberate target on the 2,760 anchor.
   goalRate:     0.65,
   bfTarget:     12,
-  lastDexaDate: '2026-10-24',
-  nextDexaDate: '2027-02-13'   // 2026-11-21: 12/06–12/19 cut pulled again; next = 2/13 DEXA
+  lastDexaDate: '2026-12-19',
+  nextDexaDate: '2027-03-13'   // 2026-12-20: 12/19 scan logged; next = 3/13 (cut-1 end)
 };
 
 // ─── Shared Config (added 2026-07-09) ─────────────────────────────────────────
@@ -2768,11 +2768,12 @@ const DEFAULT_PHASES = [
   {type:'cut',   start:'2026-09-20', end:'2026-10-24', short:'Cut'},
   // 2026-10-07: 11/1–11/13 final cut dropped (surgery 11/3); 2-wk cut 12/06–12/19 added.
   // 2026-10-25: 12/06–12/19 cut + 12/19 DEXA pulled; 2026-10-26: reinstated (sub-13% push).
-  {type:'maint', start:'2026-10-25', end:'2027-01-16', short:'Maintenance'},   // 11/21: 12/06 cut pulled
-  {type:'cut',   start:'2027-01-17', end:'2027-02-13', short:'Cut'},
-  {type:'bulk',  start:'2027-02-14', end:'2027-04-03', short:'Bulk'},
-  {type:'cut',   start:'2027-04-04', end:'2027-05-01', short:'Cut'},
-  {type:'bulk',  start:'2027-05-02', end:'2027-06-30', short:'Bulk'},
+  {type:'maint', start:'2026-10-25', end:'2027-01-23', short:'Maintenance'},   // 12/15: extended to 1/23 (Ethan)
+  {type:'cut',   start:'2027-01-24', end:'2027-03-12', short:'Cut'},
+  {type:'maint', start:'2027-03-13', end:'2027-03-27', short:'Maintenance'},   // diet break
+  {type:'cut',   start:'2027-03-28', end:'2027-04-30', short:'Cut'},
+  {type:'maint', start:'2027-05-01', end:'2027-06-11', short:'Maintenance'},
+  {type:'bulk',  start:'2027-06-12', end:'2027-08-20', short:'Bulk'},
 ];
 function activePhases() {
   return (SHARED_CONFIG && Array.isArray(SHARED_CONFIG.phases) && SHARED_CONFIG.phases.length)
@@ -2887,7 +2888,8 @@ const DEXA_SEED = [
   {date:'2026-06-27', bf:16.3, total:184.3, fat:30.0, lean:146.6, bmc:7.7},
   {date:'2026-07-18', bf:15.7, total:182.0, fat:28.6, lean:145.7, bmc:7.7},
   {date:'2026-09-12', bf:15.0, total:179.4, fat:26.9, lean:144.8, bmc:7.6},
-  {date:'2026-10-24', bf:13.4, total:178.3, fat:23.9, lean:146.8, bmc:7.6}
+  {date:'2026-10-24', bf:13.4, total:178.3, fat:23.9, lean:146.8, bmc:7.6},
+  {date:'2026-12-19', bf:14.1, total:179.9, fat:25.3, lean:147.0, bmc:7.6}   // 2026-12-20: end of maintenance leg 1
 ];
 function getDexaScans() {
   try {
@@ -4091,7 +4093,7 @@ function toggleSettings() {
 // a last-quota entry = storage-full. Remove once the 9/24 bugs are settled.
 // Build marker (2026-10-03): shown first in Device diagnostics so a stale tab
 // or PWA still running old code is visible at a glance. Bump on every deploy.
-const APP_BUILD = '2026-12-13c';
+const APP_BUILD = '2026-12-20a';
 const STORE_BORN_KEY = 'device_store_born_v1';
 try { if (!localStorage.getItem(STORE_BORN_KEY)) localStorage.setItem(STORE_BORN_KEY, new Date().toISOString()); } catch(e) {}
 function renderDeviceDiag() {
