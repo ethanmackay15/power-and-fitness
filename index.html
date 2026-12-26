@@ -4093,7 +4093,7 @@ function toggleSettings() {
 // a last-quota entry = storage-full. Remove once the 9/24 bugs are settled.
 // Build marker (2026-10-03): shown first in Device diagnostics so a stale tab
 // or PWA still running old code is visible at a glance. Bump on every deploy.
-const APP_BUILD = '2026-12-20a';
+const APP_BUILD = '2026-12-26a';
 const STORE_BORN_KEY = 'device_store_born_v1';
 try { if (!localStorage.getItem(STORE_BORN_KEY)) localStorage.setItem(STORE_BORN_KEY, new Date().toISOString()); } catch(e) {}
 function renderDeviceDiag() {
@@ -7572,7 +7572,7 @@ function getAllTimeMaxWeights() {
   return out;
 }
 // Trim a weight to a clean label: 185 not 185.0, 187.5 kept.
-function fmtWtLabel(n) { return (Math.round(n * 10) / 10).toString(); }
+function fmtWtLabel(n) { return (Math.round(n * 100) / 100).toString(); }
 function getTrainingSelection() { try { return JSON.parse(localStorage.getItem(TRAINING_SELECTION_KEY)) || {}; } catch(e) { return {}; } }
 function saveTrainingSelection(s) { safeSetItem(TRAINING_SELECTION_KEY, JSON.stringify(s)); }
 
@@ -7655,9 +7655,11 @@ function planDayByFocus(focus) { return getTrainingPlan().find(d => (d.focus || 
 // 2026-11-07: unit for the Train tab's single number per exercise. Cardio workouts
 // and cardio machines log minutes; pull-ups/chin-ups/dips/push-ups/ab roller log reps (the
 // Pullups convention since 11/02); everything else is max weight in lb.
+// 2026-12-26: jogging logs miles (Ethan's slow jog build-up), checked before the cardio rule.
 function trainingUnitFor(exercise, focus) {
   const n = String(exercise || '');
   if (/pull-?\s?ups?|chin-?\s?ups?|\bdips?\b|push-?\s?ups?|ab roller/i.test(n)) return 'reps';
+  if (/\bjog/i.test(n)) return 'mi';
   if (String(focus || '').toLowerCase() === 'cardio' || /stair|treadmill|elliptical|bike|cycl|\brun|walk|swim|rower|rowing machine/i.test(n)) return 'min';
   return 'lb';
 }
@@ -7777,12 +7779,12 @@ function renderTraining() {
         // 2026-11-07: the one number is lb for lifts, minutes for cardio, reps for
         // bodyweight moves (same Sheet column; only the label changes).
         const unit   = trainingUnitFor(e, day && day.focus);
-        const unitWord = unit === 'min' ? 'Minutes' : (unit === 'reps' ? 'Reps' : 'Max weight in pounds');
+        const unitWord = unit === 'min' ? 'Minutes' : unit === 'reps' ? 'Reps' : unit === 'mi' ? 'Miles' : 'Max weight in pounds';
         const wtAria = hasMax
           ? `${unitWord} for ${e} (all-time best ${fmtWtLabel(allMax)})`
           : `${unitWord} for ${e}`;
         const wtInput = on ? `<span class="train-wt-wrap">
-            <input class="train-wt" type="number" inputmode="decimal" min="0" max="2000" step="0.5"
+            <input class="train-wt" type="number" inputmode="decimal" min="0" max="2000" step="${unit === 'mi' ? '0.05' : '0.5'}"
               placeholder="${attrEsc(wtPh)}" value="${attrEsc(wtVal)}"
               onchange="setTrainingWeight('${jsAttrEsc(e)}', this.value)"
               aria-label="${attrEsc(wtAria)}">
